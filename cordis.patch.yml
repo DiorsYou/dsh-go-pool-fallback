@@ -1,0 +1,59 @@
+- insert:
+    - id: dsh-go-pool-fallback
+      name: dsh-go-pool-fallback
+      config:
+        enabled: true
+        dryRun: false
+
+        # 池通道：请求落在这对 provider/model 上才纳入轮转
+        provider: opencode-go
+        model: deepseek-v4.1-flash
+
+        # 总开关：关着时只采集并展示用量，不写凭据、不改路由（官方兜底也不会触发）。
+        # 确认独立账号凭据与轮转槽后再显式开启。
+        keyPool:
+          enabled: false
+          activeCredentialRef: OPENCODE_GO_API_KEY
+
+        # 账号可写在配置里，也可在设置页「Go 订阅额度」中添加。
+        # 约束：每个账号的 credentialRef 必须独立，不能等于 activeCredentialRef。
+        accounts: []
+
+        # 全部账号耗尽后的兜底
+        official:
+          provider: deepseek-official
+          model: deepseek-flash
+
+        # 程序化入口（dsh-as-mcp / CLI / 预设）创建的会话会把模型钉在官方 provider 上，
+        # 不经过 agent-default-model，于是每一轮都按量付费。
+        # 打开后只接管 provider 和 model 均命中白名单的请求：
+        # deepseek-flash 与 deepseek-v4.1-flash 是同一个模型，只换计费通道。
+        adoptOfficial:
+          enabled: true
+          providers:
+            - deepseek-account
+            - deepseek-official
+          models:
+            - deepseek-flash
+
+        usageRefreshMinMs: 60000
+        usageWarnPercent: 85
+        usageWarnRefreshMs: 15000
+        usageWaitMs: 3000
+
+        # 换号策略：segment（分段+再平衡，默认）/ sequential / max / resetFirst
+        # 想自己写：在 index.js 的 STRATEGIES 里加一个函数即可
+        strategy: segment
+
+        # 分段轮转：每消耗这么多"余量百分点"重选一次账号（分数 = min(周剩余, 月剩余)）
+        # 50 = 每半个周额度轮换一次；改成 100 就退化成"榨干再换"
+        rotateSegmentPercent: 50
+
+        # 再平衡：别的账号领先超过这个百分点就立刻换，不等段走完。
+        # 20 表示当前账号比最优账号低 20 点以上就切，避免贴到 100% 那一刻丢请求。
+        # 设成 100 = 关掉，只按分段节奏轮。
+        rebalanceMarginPercent: 20
+
+        probeInitialMs: 300000
+        probeMaxMs: 1800000
+        maxOfficialCallsPerDay: 0

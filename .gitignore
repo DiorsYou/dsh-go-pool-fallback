@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# 运行时状态（正常情况下不会落在仓库里，防一手）
+state.json
+.dsh/
+.tmp*
+*.bak
+*.bak-*

@@ -1,0 +1,57 @@
+{
+  "name": "dsh-go-pool-fallback",
+  "version": "0.21.0",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DiorsYou/dsh-go-pool-fallback.git"
+  },
+  "homepage": "https://github.com/DiorsYou/dsh-go-pool-fallback#readme",
+  "bugs": {
+    "url": "https://github.com/DiorsYou/dsh-go-pool-fallback/issues"
+  },
+  "description": "DSH 插件：把多个 OpenCode Go 订阅合并成一个配额池，按剩余额度自动轮转、耗尽自动切官方 API、恢复后自动回到订阅，并在设置页提供实时额度面板。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "opencode",
+    "opencode-go",
+    "quota",
+    "quota-pool",
+    "pool",
+    "fallback",
+    "account-rotation",
+    "rate-limit",
+    "llm"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.3.0",
+    "dsh": ">=0.1.0-rc.6"
+  },
+  "scripts": {
+    "test": "node test/pool.test.mjs && node --test test/regressions.test.mjs test/stream.test.mjs",
+    "test:integration": "node test/runtime-integration.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-settings"]
+    }
+  }
+}
